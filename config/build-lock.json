@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "source": {
+    "url": "https://github.com/immortalwrt/immortalwrt.git",
+    "commit": "18eebfc0045207fbfaf11b67a44730010723f9d2",
+    "original_config": {
+      "path": "config/historical/config.buildinfo",
+      "sha256": "e6e8244d3245e44aa4dccd6dd994090fd33897fc668949e01d1ebfe0967308d1",
+      "provenance": "GitHub Actions run 38562555995, artifact 11905164811, archive SHA256 a5889e989662a0eed1fe56f25794f5eff3c7daa3457492e09259f4c5662a3752, member targets/mediatek/filogic/config.buildinfo"
+    },
+    "feeds": [
+      {
+        "name": "packages",
+        "url": "https://github.com/immortalwrt/packages.git",
+        "commit": "86166c413f9d850bf21f3fbe22a4e1d05519cae0"
+      },
+      {
+        "name": "luci",
+        "url": "https://github.com/immortalwrt/luci.git",
+        "commit": "80ed8a44f244627c5a9f808d09f4c3d8f985b764"
+      },
+      {
+        "name": "routing",
+        "url": "https://github.com/openwrt/routing.git",
+        "commit": "00619bc7bc60d8b67ecc490121e45298b122cd6e"
+      },
+      {
+        "name": "telephony",
+        "url": "https://github.com/openwrt/telephony.git",
+        "commit": "92892fa285360b8981f62bf4e0a097e6449e7e33"
+      }
+    ],
+    "extra_patches_complete": false,
+    "patches": []
+  },
+  "oaf": {
+    "url": "https://github.com/destan19/OpenAppFilter.git",
+    "commit": "569f93bfd56afc3ae8c21f13fc973926ff6629a5",
+    "tag": "v6.1.8"
+  },
+  "sdk": null,
+  "sdk_search_bases": [
+    "https://downloads.immortalwrt.org/releases/24.10-SNAPSHOT/targets/mediatek/filogic/",
+    "https://mirrors.vsean.net/openwrt/releases/24.10-SNAPSHOT/targets/mediatek/filogic/"
+  ],
+  "notes": "Null fields are missing evidence, never implicit defaults. Do not use moving branches or current SNAPSHOT."
+}

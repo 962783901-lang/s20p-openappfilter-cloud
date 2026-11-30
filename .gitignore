@@ -1,0 +1,12 @@
+/private/
+/工作文件/
+/.work/
+/deliverables/
+__pycache__/
+*.pyc
+*.ipk
+*.pem
+*.key
+.env*
+
+/*.zip

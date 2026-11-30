@@ -1,0 +1,122 @@
+name: S20P OpenAppFilter cloud build
+run-name: S20P OAF - ${{ inputs.mode }} - ${{ github.run_number }} - ${{ inputs.request_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Audit historical SDKs, or build with pinned evidence
+        type: choice
+        options: [audit, source, sdk]
+        default: audit
+        required: true
+      request_id:
+        description: Optional dispatch correlation identifier
+        type: string
+        default: ""
+      cache:
+        description: Restore and save download / compiler caches
+        type: boolean
+        default: true
+      jobs:
+        description: Parallel build processes (1-4)
+        type: choice
+        options: ['1', '2', '3', '4']
+        default: '2'
+permissions:
+  contents: read
+concurrency:
+  group: s20p-oaf-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      MODE: ${{ inputs.mode }}
+      BUILD_JOBS: ${{ inputs.jobs }}
+      CCACHE_COMPILERCHECK: content
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Checkout build project
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Initialize diagnostics
+        run: mkdir -p .work/logs .work/diagnostics .work/downloads .work/ccache
+      - name: Validate scripts and compatibility guards
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-elftools
+          /usr/bin/python3 -m unittest discover -s tests -v 2>&1 | tee .work/logs/tests.log
+          bash -n scripts/build.sh scripts/setup-runner.sh scripts/router-readonly.sh
+      - name: Search historical SDKs and record evidence
+        run: /usr/bin/python3 scripts/discover.py 2>&1 | tee .work/logs/discovery.log
+      - name: Restore caches
+        id: cache
+        if: inputs.mode != 'audit' && inputs.cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            .work/downloads
+            .work/ccache
+          key: s20p-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('config/*.json', 'scripts/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: s20p-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('config/*.json', 'scripts/**') }}-
+      - name: Check required original evidence
+        if: inputs.mode != 'audit'
+        run: |
+          /usr/bin/python3 -c 'import sys; sys.path.insert(0,"scripts"); from prepare import validate_lock; import os; validate_lock(os.environ["MODE"])' 2>&1 | tee .work/logs/preflight.log
+      - name: Prepare cloud runner dependencies
+        if: inputs.mode != 'audit'
+        run: bash scripts/setup-runner.sh 2>&1 | tee .work/logs/setup.log
+      - name: Build and validate all IPKs
+        id: compile
+        if: inputs.mode != 'audit'
+        run: bash scripts/build.sh "$MODE"
+      - name: Finalize failure diagnostics
+        if: always()
+        run: /usr/bin/python3 scripts/finalize.py
+      - name: Save downloads and compiler caches, including failed builds
+        if: always() && !cancelled() && inputs.mode != 'audit' && inputs.cache && steps.cache.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            .work/downloads
+            .work/ccache
+          key: s20p-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('config/*.json', 'scripts/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Upload logs and diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            .work/logs/
+            .work/diagnostics/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Final delivery gate
+        id: gate
+        if: success() && steps.compile.outcome == 'success'
+        run: /usr/bin/python3 scripts/finalize.py gate
+      - name: Upload statically verified IPKs (device test pending)
+        if: success() && steps.gate.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: S20P-OAF-6.6.158-06f02ebb-STATIC-VERIFIED-${{ github.run_id }}
+          path: deliverables/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Write outcome summary
+        if: always()
+        env:
+          BUILD_OUTCOME: ${{ steps.compile.outcome }}
+          GATE_OUTCOME: ${{ steps.gate.outcome }}
+        run: |
+          if [[ "$GATE_OUTCOME" == success ]]; then
+            echo 'Static verification passed. Device installation/loading and performance are untested.' >> "$GITHUB_STEP_SUMMARY"
+          elif [[ "$MODE" == audit ]]; then
+            echo 'Investigation only: no compilation, no installable IPK. See discovery diagnostics.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'No installable IPK. See diagnostics / first-errors.json / BLOCKERS.md.' >> "$GITHUB_STEP_SUMMARY"
+          fi

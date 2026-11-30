@@ -1,0 +1,71 @@
+{
+  "status": "historical-artifact-sha256-verified-buildinfo-recovered-partial-binary-identity-verified",
+  "repository": "yhlh9982/Actions-OpenWrt-MT798X",
+  "workflow_run_id": 38562555995,
+  "workflow_head": "3980fd68000554e023ca50008cfa2e1c88eb24df",
+  "release_tag": "24.10-clx-s20p-Yuzhii0718-openwrt-24.10-6.6-20261014-2320",
+  "kernel_package": "6.6.158~06f02ebb77fcf1359d7fbdd53f80e5d3-r1",
+  "manifest_package_count": 512,
+  "matching_installed_package_versions": 512,
+  "additional_installed_packages": 24,
+  "bin_artifact": {
+    "id": 11905164811,
+    "size": 433483661,
+    "expired_in_api_response": false,
+    "expires_at": "2027-01-12T12:16:21Z",
+    "sha256_from_api": "a5889e989662a0eed1fe56f25794f5eff3c7daa3457492e09259f4c5662a3752",
+    "downloaded": true,
+    "verified_sha256": "a5889e989662a0eed1fe56f25794f5eff3c7daa3457492e09259f4c5662a3752",
+    "public_download_url": "https://nightly.link/yhlh9982/Actions-OpenWrt-MT798X/actions/runs/38562555995/OpenWrt_bin_24.10-clx-s20p_202610142319.zip"
+  },
+  "limitations": [
+    "No OAF IPK or SDK present in downloaded artifact.",
+    "290 modules and 86 libraries match runtime SHA256; 30 package parses refused links and were excluded, not validated.",
+    "Full custom source revisions and original toolchain identity remain unresolved.",
+    "No GitHub credentials available; no cloud run or installation performed."
+  ],
+  "local_reference_sha256": {
+    "historical-artifacts.json": "3e339cb8d3c4d1c2054536edc214ee317b6985eed306e892e7383a2ba1c47e85",
+    "historical-config.config": "754ee032753944538c7fa2a05c51e0021138edb16ae6742c99fc6c8546aec8a0",
+    "historical-diy1.sh": "5402e9bfc58d47f156e240bbda304e742f115eb64cd46fa4c8b6bf02a1ccbe82",
+    "historical-diy2.sh": "94f6685a967f1306bf378673c1e8e86e1818d46555afc267772cfc776ee5e20d",
+    "historical-diyX.sh": "3d47c4834d0d14f7cef2adac02338a6c324d0ff3c51da6b702b3880945630dc1",
+    "historical-package-comparison.json": "ad14b9f2976f330d5d6c9e6343591e2480351e98d9fef985dff9221ffdbfbd8b",
+    "historical-workflow.yml": "7cfe9f001b7295182658eec9e33e834c2010e49e1155a57fed8041adffd0968f"
+  },
+  "binary_identity_summary": {
+    "matching_modules": 290,
+    "matching_libraries": 86,
+    "mismatches_in_compared_files": 0,
+    "packages_excluded_by_parser": 30
+  },
+  "recovered_public_buildinfo": {
+    "config.buildinfo": "e6e8244d3245e44aa4dccd6dd994090fd33897fc668949e01d1ebfe0967308d1",
+    "feeds.buildinfo": "2ae17b23bf565fb7ff48b2b43fb555e0638964a3a5dbd5fb631e25037f270d4f",
+    "version.buildinfo": "6d2b57ce00f6267788470181e1823e3eccfae1a0d2c80dfb084a9c684de30991"
+  },
+  "toolchain_research": {
+    "rejected_cache": {
+      "repository": "yhlh9982/Actions-OpenWrt-MT798X",
+      "asset_sha256": "0ce153673f6048ed928d99b24952a1c8539a9a501b9d7a5f1bc09b4b3b2b811e",
+      "compiler_embedded_banner": "OpenWrt GCC 13.3.0 r0-6e1f514",
+      "required_revision": "r0-0d73406",
+      "reason": "Embedded revision mismatch; not accepted as original toolchain."
+    },
+    "candidate_source": {
+      "url": "https://github.com/padavanonly/immortalwrt-mt798x-6.6.git",
+      "commit": "0d734069a8ec7d5f63a6b88c5010ee3f34844124",
+      "evidence": "Resolved abbreviated revision using public commit patch; does not prove compiler rebuilt.",
+      "comparison_diff_sha256": "54414040df832b3c5a4e174faa20f77fe3a0fab632df0522fc7c583fde111010",
+      "comparison_changed_paths": [
+        "target/linux/mediatek/patches-6.6/999-2705-net-ethernet-mtk_eth_soc-support-proprietary-debugfs.patch",
+        "target/linux/mediatek/patches-6.6/999-2708-net-ethernet-mtk_eth_soc-support-ethernet-passive-mu.patch",
+        "target/linux/mediatek/patches-6.6/999-2710-net-ethernet-mtk_eth_soc-add-rss-support.patch",
+        "target/linux/mediatek/patches-6.6/999-2711-net-ethernet-mtk_eth_soc-add-lro-support.patch",
+        "target/linux/mediatek/patches-6.6/999-2719-net-ethernet-mtk_eth_soc-change-napi-poll-weight.patch",
+        "target/linux/mediatek/patches-6.6/9999-09-mtk_eth_soc-rx-drop-reason-debug.patch",
+        "target/linux/mediatek/patches-6.6/9999-10-mtk_eth_soc-consume-lbd-heartbeat.patch"
+      ]
+    }
+  }
+}
