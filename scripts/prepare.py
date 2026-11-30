@@ -83,7 +83,13 @@ def main(mode):
     # Select modules without building firmware images. Upstream source remains unchanged.
     with (tree/'.config').open('a') as out:
         out.write('\nCONFIG_PACKAGE_kmod-oaf=m\nCONFIG_PACKAGE_appfilter=m\nCONFIG_PACKAGE_luci-app-oaf=m\nCONFIG_PACKAGE_luci-i18n-oaf-zh-cn=m\nCONFIG_CCACHE=y\n')
+    # Feed installation scans packages before OAF is added. Invalidate generated
+    # metadata so the new package definitions cannot be hidden by the old scan.
+    if (tree/'tmp').exists():shutil.rmtree(tree/'tmp')
     run(['make','defconfig'],cwd=tree)
+    shutil.copy2(tree/'.config',DIAG/'generated-top-level.config')
+    for name in ['.packageinfo','.config-package.in']:
+        if (tree/'tmp'/name).is_file():shutil.copy2(tree/'tmp'/name,DIAG/('generated'+name))
     cfg=config_values((tree/'.config').read_text(encoding='utf-8'))
     for k in ['CONFIG_TARGET_mediatek','CONFIG_TARGET_mediatek_filogic']:
         require(cfg.get(k)=='y','Wrong target after defconfig: '+k)
