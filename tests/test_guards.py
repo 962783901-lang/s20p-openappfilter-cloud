@@ -66,6 +66,12 @@ class Guards(unittest.TestCase):
     def test_reconstruct_cannot_pass_delivery_gate(self):
         with patch.dict('os.environ',{'MODE':'reconstruct'}),patch.object(finalize,'init'),patch.object(sys,'argv',['finalize.py','gate']):
             with self.assertRaisesRegex(RuntimeError,'cannot publish'):finalize.main()
+    def test_locked_patch_scope_evidence_hashes_match(self):
+        root=Path(__file__).resolve().parents[1]
+        lock=json.loads((root/'config/build-lock.json').read_text(encoding='utf-8'))
+        validate_patch_scope(lock['source'])
+        original_config_input(lock['source']['original_config'])
+
     def test_patch_scope_cannot_use_unproven_coverage(self):
         root=Path(__file__).resolve().parents[1]
         lock=json.loads((root/'config/build-lock.json').read_text(encoding='utf-8'))['source']

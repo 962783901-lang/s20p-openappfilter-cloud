@@ -34,7 +34,7 @@
     "patches": [],
     "kernel_patch_audit": {
       "path": "config/kernel-patch-audit.json",
-      "sha256": "7875a10b3af0793c1faf0092122d79da8fc5bb0f97994e5cafff572dbea2d91e",
+      "sha256": "ac21fd10152dcfc3559f0cdc5d89be9003018e25cc034c21df6e38c7f2844d5c",
       "scope": "kernel-and-oaf-dependencies"
     }
   },
