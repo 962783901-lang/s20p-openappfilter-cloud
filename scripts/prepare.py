@@ -116,6 +116,9 @@ def main(mode):
             if entry.name in {'appfilter','luci-app-appfilter','luci-app-oaf','oaf','open-app-filter'}:
                 require(entry.is_symlink(),'Unexpected non-symlink conflicting OAF package'); entry.unlink()
     oaf=tree/'package/OpenAppFilter'; checkout(LOCK['oaf'],oaf)
+    from patch_oaf_ui import patch_template
+    patch_template(oaf/'luci-app-oaf/luasrc/view/admin_network/user_status.htm',
+                   (ROOT/'config/oaf-ui-layout.css').read_text(encoding='utf-8'))
     # Select modules without building firmware images. Upstream source remains unchanged.
     with (tree/'.config').open('a') as out:
         out.write('\nCONFIG_PACKAGE_kmod-oaf=m\nCONFIG_PACKAGE_appfilter=m\nCONFIG_PACKAGE_luci-app-oaf=m\nCONFIG_PACKAGE_luci-i18n-oaf-zh-cn=m\nCONFIG_CCACHE=y\n')

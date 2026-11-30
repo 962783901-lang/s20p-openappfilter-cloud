@@ -106,3 +106,39 @@ oaf_rule reload
 
 不要为了获得统计数据勾选“禁用硬件加速”。过滤规则与加速互相影响时另行测试。
 
+
+
+# 应用统计空白修复结果（2026-11-30）
+
+已在实机修复，未重编译或替换IPK。
+
+原因：原OAF工作模式为网关模式work_mode=0，识别hook为FORWARD。现有OpenClash的透明代理规则将连接重定向/TPROXY至本机，相关流量不经该识别路径。将OAF自己的工作模式改为旁路采集work_mode=1后，使用已有PREROUTING采集路径，立即出现有效Appid；此设置不改变路由器的主路由/旁路由网络拓扑。
+
+仅更改appfilter.global.work_mode：0→1。先只改运行时sysctl验证，再经上游ubus set_app_filter_base保存并加载。保持enable=0、record_enable=1、disable_quic=0、app_filter_mode=0、disable_hnat=0。没有开启拦截或关闭硬件加速。
+
+实际验收：TianTian的dev_list返回Google（Appid8079），dev_visit_list返回total=1，dev_visit_time返回60秒。另一台终端返回华为云（Appid7011），统计60秒。已证实内核识别、守护进程记录、页面所用ubus访问/时间接口均有数据。不是伪造记录或注入统计数据。历史空白时段无法补录；只统计可识别的新流量。
+
+最终HNAT=enabled、OpenClash enable=1，appfilter服务running。network/firewall/dhcp/dropbear四个配置文件逐字节与本次修复前备份一致，无待提交UCI变更。仅OAF采集模式已持久保存；未重启设备。服务自动启动保持原有状态。
+
+后台刷新“用户列表”，选择TianTian→设备详情查看Google及访问时间。短连接/短时间使用先按上游统计周期累计，不保证所有App及所有加速/加密流量均可识别。阻断规则、吞吐和长时间稳定性未进行验收。
+
+如重新安装后需要同样设置，先确认disable_hnat=0、没有未提交UCI变更，备份appfilter配置后：
+
+```sh
+ubus call appfilter set_app_filter_base '{"enable":0,"work_mode":1,"record_enable":1,"disable_quic":0,"app_filter_mode":0}'
+```
+
+原IPK与SHA256SUMS不变；本报告及先前实机结果为原云工件以外的附加报告。private/dpi-fix-2026-11-30保存本地设备备份与真实接口响应，不上传。
+
+
+# OAF页面布局修复（2026-11-30）
+
+已直接应用到路由器/usr/lib/lua/luci/view/admin_network/user_status.htm，仅追加限定OAF表格/弹窗的CSS，不改识别或统计数据。
+
+浏览器实测当前Vantage主题对表格施加负边距，表格比滚动容器向左超出20px；弹窗th计算样式为sticky、top=52px。修复限定两个OAF表格margin=0、表头正常文档流，扩大设备和IP列并禁止MAC/IP换行，弹窗适配视口并在内部滚动。未修改全站主题。
+
+应用后以新浏览器会话登录真实路由器测试，无临时CSS注入：1600/2260/1100宽度下表格左缘与容器对齐，页面无额外横向溢出；1600x1000和390x844下弹窗位于视口内，表头不与首行重叠。真实页面截图和原文件备份仅存private/ui-layout-2026-11-30。
+
+刷新页面（Ctrl+F5）生效。现有IPK保留原始已验证字节，包自身不包含此次后加的页面补丁。若覆盖安装原IPK，需重新应用补丁；项目prepare.py已加入同样补丁，未来云编译自动带入，当前未为纯样式改动重新编译内核。
+
+手动应用：先备份路由器上述user_status.htm，再用本目录user_status.htm替换同一路径，权限0644。回滚时恢复备份模板。不要修改其他文件或安装不匹配的内核包。

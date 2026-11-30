@@ -1,0 +1,57 @@
+/* Confine layout overrides to OAF: neutralize Vantage full-bleed tables
+   and sticky headers that use the main page's toolbar offset in a modal. */
+#tableViewWrapper {
+    min-width: 0 !important;
+    max-width: 100%;
+    width: 100%;
+    overflow-x: auto;
+}
+#user_status_table, #visit_list_table {
+    margin: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+#user_status_table { min-width: 1580px !important; table-layout: fixed; }
+#user_status_table th:first-child { width: 210px !important; }
+#user_status_table th:nth-child(2) { width: 150px !important; }
+#user_status_table td:first-child, #user_status_table td:nth-child(2) {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#user_status_table td:first-child > div > div { min-width: 0; max-width: 100%; }
+#user_status_table td:first-child > div > div > div {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#user_status_table thead th, #visit_list_table thead th {
+    position: static !important;
+    inset: auto !important;
+    z-index: auto !important;
+}
+#detailsModal .oaf-modal-box {
+    box-sizing: border-box;
+    background-color: #fff !important;
+    background-color: rgb(from var(--background-color-high, #fff) r g b / 1) !important;
+    width: min(1100px, calc(100vw - 32px)) !important;
+    height: min(760px, calc(100dvh - 32px)) !important;
+    max-width: calc(100vw - 32px) !important;
+    max-height: calc(100dvh - 32px) !important;
+    min-height: 0;
+}
+#detailsModal .oaf-modal-title, #detailsModal .tab-list { flex-shrink: 0; }
+#detailsModal .tab-body.active { flex: 1; min-height: 0; overflow: auto; }
+#detailsModal #tab3 > div:first-child {
+    max-height: none !important;
+    overflow: auto !important;
+    padding-right: 0 !important;
+    min-height: 0;
+}
+#detailsModal #tab3.active { display: flex; flex-direction: column; }
+#visit_list_table { min-width: 740px; table-layout: auto; }
+#visit_list_table th, #visit_list_table td { white-space: nowrap; }
+@media (max-width: 768px) {
+    #detailsModal .oaf-modal-box { padding: 16px !important; }
+}
