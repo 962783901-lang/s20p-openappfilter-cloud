@@ -121,7 +121,7 @@ def download(api,run_id):
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('action',choices=['status','publish','run','watch','download'])
-    parser.add_argument('--name',default='s20p-openappfilter-cloud');parser.add_argument('--mode',choices=['audit','source','sdk'],default='audit');parser.add_argument('--run-id',type=int)
+    parser.add_argument('--name',default='s20p-openappfilter-cloud');parser.add_argument('--mode',choices=['audit','source','sdk','reconstruct'],default='audit');parser.add_argument('--run-id',type=int)
     args=parser.parse_args();api=GitHub()
     if args.action=='status':print('Authenticated GitHub account:',api.request('/user')['login'])
     elif args.action=='publish':publish(api,args.name)

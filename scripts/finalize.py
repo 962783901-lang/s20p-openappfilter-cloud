@@ -4,6 +4,7 @@ import sys
 def main():
     init()
     if len(sys.argv)>1 and sys.argv[1]=='gate':
+        require(os.environ.get('MODE')!='reconstruct','Reconstruction runs cannot publish installable packages')
         out=ROOT/'deliverables';marker=out/'COMPATIBLE.json'
         require(marker.is_file(),'No compatibility approval marker')
         obj=json.loads(marker.read_text(encoding='utf-8'))

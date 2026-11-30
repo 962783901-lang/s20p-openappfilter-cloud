@@ -14,6 +14,9 @@ def main(abi_only=False):
     init(); k=find_kernel()
     for f in ['.config','.config.set','.vermagic']:
         require((k/f).is_file(),'Missing generated kernel evidence '+f)
+    import shutil
+    for name in ['.config','.config.set','.vermagic']:
+        shutil.copy2(k/name,DIAG/('generated-kernel'+name))
     text=(k/'.config.set').read_text(encoding='utf-8')
     # Exactly the pinned include/kernel-defaults.mk rule: grep '=[ym]' | LC_ALL=C sort | mkhash md5.
     lines=[l for l in text.splitlines() if re.search(r'=[ym]',l)]

@@ -57,6 +57,12 @@ class Guards(unittest.TestCase):
             with patch('prepare.ROOT',root):
                 with self.assertRaisesRegex(RuntimeError,'hash mismatch'):
                     original_config_input({'path':'config/historical/config.buildinfo','sha256':'0'*64,'provenance':'test'})
+    def test_reconstruct_requires_config_and_feeds(self):
+        with patch('prepare.LOCK',{'source':{'feeds':[],'patches':[]}}):
+            with self.assertRaisesRegex(RuntimeError,'original build'):validate_lock('reconstruct')
+    def test_reconstruct_cannot_pass_delivery_gate(self):
+        with patch.dict('os.environ',{'MODE':'reconstruct'}),patch.object(finalize,'init'),patch.object(sys,'argv',['finalize.py','gate']):
+            with self.assertRaisesRegex(RuntimeError,'cannot publish'):finalize.main()
     def test_missing_sdk_fails(self):
         with patch('prepare.LOCK',{'sdk':None}):
             with self.assertRaisesRegex(RuntimeError,'historical SDK'):validate_lock('sdk')

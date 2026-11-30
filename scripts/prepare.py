@@ -27,7 +27,7 @@ def validate_lock(mode):
         src=LOCK['source']
         if not src.get('original_config'): missing.append('Original public top-level config.buildinfo URL and SHA256')
         if not src.get('feeds'): missing.append('Original feeds.buildinfo full commit pins')
-        if not src.get('extra_patches_complete'): missing.append('Confirmation that original custom patch set is complete')
+        if mode!='reconstruct' and not src.get('extra_patches_complete'): missing.append('Confirmation that original custom patch set is complete')
         for f in src.get('feeds',[]):
             require(re.fullmatch(r'[A-Za-z0-9_-]+',f['name']), 'Invalid feed name')
             public_url(f['url'])
@@ -38,6 +38,9 @@ def validate_lock(mode):
 
 def main(mode):
     init(); validate_lock(mode)
+    require(mode in ['source','sdk','reconstruct'],'Unknown build mode')
+    if mode=='reconstruct':
+        dump(DIAG/'reconstruction-only.json',{'publication_allowed':False,'reason':'Original custom source completeness remains unconfirmed; exploratory build only. All ABI/toolchain/config checks remain enforced.'})
     tree=WORK/'openwrt'
     require(not tree.exists(),'Use a fresh runner / .work directory')
     if mode=='sdk':
@@ -88,7 +91,7 @@ def main(mode):
     for option in ['CONFIG_EXTERNAL_KERNEL_TREE','CONFIG_KERNEL_GIT_CLONE_URI','CONFIG_KERNEL_GIT_REF']:
         require(cfg.get(option,'""') in ['""','n'],'Unpinned external kernel source option: '+option)
     require(cfg.get('CONFIG_PACKAGE_kmod-oaf') in ['m','y'],'OAF kmod was not selected')
-    if mode=='source':
+    if mode in ['source','reconstruct']:
         require('LINUX_VERSION-6.6 = .158' in (tree/'include/kernel-6.6').read_text(encoding='utf-8'),'Wrong kernel source version')
         require('Device/supergateway_s20p' in (tree/'target/linux/mediatek/image/filogic.mk').read_text(encoding='utf-8'),'Missing S20P device definition')
     dump(DIAG/'provenance.json',{'mode':mode,'source':LOCK['source'],'oaf':LOCK['oaf'],'sdk':LOCK.get('sdk'),

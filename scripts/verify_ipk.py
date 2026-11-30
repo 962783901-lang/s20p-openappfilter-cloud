@@ -101,6 +101,9 @@ def exported_symbols(data):
 
 def main():
     init()
+    from prepare import validate_lock
+    validate_lock('sdk' if os.environ.get('MODE')=='sdk' else 'source')
+    require(os.environ.get('MODE')!='reconstruct','Reconstruction runs cannot publish installable packages')
     out=ROOT/'deliverables'
     require(not out.exists(),'Refusing stale delivery directory')
     k=check_kernel();check_toolchain()

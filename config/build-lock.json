@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": {
-    "url": "https://github.com/immortalwrt/immortalwrt.git",
+    "url": "https://github.com/Yuzhii0718/immortalwrt-mt798x-6.6-padavanonly.git",
     "commit": "18eebfc0045207fbfaf11b67a44730010723f9d2",
     "original_config": {
       "path": "config/historical/config.buildinfo",
@@ -43,5 +43,10 @@
     "https://downloads.immortalwrt.org/releases/24.10-SNAPSHOT/targets/mediatek/filogic/",
     "https://mirrors.vsean.net/openwrt/releases/24.10-SNAPSHOT/targets/mediatek/filogic/"
   ],
-  "notes": "Null fields are missing evidence, never implicit defaults. Do not use moving branches or current SNAPSHOT."
+  "notes": "Null fields are missing evidence, never implicit defaults. Do not use moving branches or current SNAPSHOT.",
+  "toolchain_source": {
+    "commit": "0d734069a8ec7d5f63a6b88c5010ee3f34844124",
+    "expected_banner_revision": "r0-0d73406",
+    "provenance": "Runtime GCC revision resolved by public commit patch; historical run restored cache toolchain-mediatek-filogic-0e70d7888bc3c226. Rebuild is a candidate until checked."
+  }
 }

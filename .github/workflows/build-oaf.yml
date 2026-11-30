@@ -6,7 +6,7 @@ on:
       mode:
         description: Audit historical SDKs, or build with pinned evidence
         type: choice
-        options: [audit, source, sdk]
+        options: [audit, source, sdk, reconstruct]
         default: audit
         required: true
       request_id:
@@ -50,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y python3-pyelftools
+          sudo apt-get install -y python3-pyelftools python3-yaml
           /usr/bin/python3 -m unittest discover -s tests -v 2>&1 | tee .work/logs/tests.log
           bash -n scripts/build.sh scripts/setup-runner.sh scripts/router-readonly.sh
       - name: Search historical SDKs and record evidence
@@ -101,7 +101,7 @@ jobs:
           retention-days: 14
       - name: Final delivery gate
         id: gate
-        if: success() && steps.compile.outcome == 'success'
+        if: success() && inputs.mode != 'reconstruct' && steps.compile.outcome == 'success'
         run: /usr/bin/python3 scripts/finalize.py gate
       - name: Upload statically verified IPKs (device test pending)
         if: success() && steps.gate.outcome == 'success'
