@@ -1,6 +1,5 @@
 """Rebuild the original compiler at its real source revision; never rewrite its banner."""
 from common import *
-import shutil
 
 def main():
     init();tree=WORK/'openwrt';spec=LOCK['toolchain_source'];revision=spec['commit']

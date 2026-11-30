@@ -53,5 +53,10 @@
     "commit": "0d734069a8ec7d5f63a6b88c5010ee3f34844124",
     "expected_banner_revision": "r0-0d73406",
     "provenance": "Runtime GCC revision resolved by public commit patch; historical run restored cache toolchain-mediatek-filogic-0e70d7888bc3c226. Rebuild is a candidate until checked."
+  },
+  "public_runtime_reference": {
+    "url": "https://nightly.link/yhlh9982/Actions-OpenWrt-MT798X/actions/runs/38562555995/OpenWrt_bin_24.10-clx-s20p_202610142319.zip",
+    "sha256": "a5889e989662a0eed1fe56f25794f5eff3c7daa3457492e09259f4c5662a3752",
+    "provenance": "Public original historical bin artifact 11905164811; local matching inventory and module/library SHA256 verified. Reference only; never bundled as system upgrades."
   }
 }

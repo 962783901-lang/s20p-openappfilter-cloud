@@ -128,6 +128,8 @@ def main():
         pkg=read_ipk(f);name=pkg['metadata']['Package']
         require(name not in packages,'Ambiguous duplicate package '+name);packages[name]=pkg
     require({'kmod-oaf','appfilter','luci-app-oaf'}<=packages.keys(),'Incomplete OAF package set')
+    from public_runtime_reference import load_reference
+    original_packages,original_libraries=load_reference()
     selected={};installed=TARGET['installed_packages'];visiting=set()
     def select(name):
         if name in selected:return
@@ -182,7 +184,7 @@ def main():
             export=exports[symbol];provider=Path(export['provider']).stem
             if provider!='vmlinux' and provider not in modules:
                 proven=False
-                for existing in packages.values():
+                for existing in list(packages.values())+original_packages:
                     meta=existing['metadata']
                     if installed.get(meta['Package'])!=meta['Version']:continue
                     if not any(dep=='kernel' and op=='=' and ver==TARGET['kernel_package'] for group in dependencies(meta) for dep,op,ver in group):continue
@@ -214,6 +216,10 @@ def main():
     def get_library(name):
         if name in packaged_libs:return packaged_libs[name]
         require(name in TARGET['runtime_libraries'],'Missing runtime library hash '+name)
+        if name in original_libraries:
+            data=original_libraries[name]
+            require(hashlib.sha256(data).hexdigest()==TARGET['runtime_libraries'][name],'Public runtime library hash mismatch '+name)
+            return data
         require(name in library_index,'Missing matching staged shared library '+name)
         lib=library_index[name]
         require(sha(lib)==TARGET['runtime_libraries'][name],'Runtime shared library content differs: '+name)
