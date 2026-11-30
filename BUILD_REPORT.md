@@ -142,3 +142,8 @@ ubus call appfilter set_app_filter_base '{"enable":0,"work_mode":1,"record_enabl
 刷新页面（Ctrl+F5）生效。现有IPK保留原始已验证字节，包自身不包含此次后加的页面补丁。若覆盖安装原IPK，需重新应用补丁；项目prepare.py已加入同样补丁，未来云编译自动带入，当前未为纯样式改动重新编译内核。
 
 手动应用：先备份路由器上述user_status.htm，再用本目录user_status.htm替换同一路径，权限0644。回滚时恢复备份模板。不要修改其他文件或安装不匹配的内核包。
+
+
+## FlowLens 2026-11-30
+
+GitHub Actions run 46375203923: success. Installed luci-app-flowlens 0.1.27-r2 and nlbwmon 2024.02.21~c7616bcf-r1 after dependency, ELF and opkg simulation checks. Desktop/mobile visibility guards rebuilt from source in cloud. Real LuCI browser checks passed without JavaScript errors; device JSON and throughput observed. Kernel ABI and network/firewall/DHCP/SSH configuration unchanged. Delivery: 交付/S20P-FlowLens-云构建安装包.zip.
