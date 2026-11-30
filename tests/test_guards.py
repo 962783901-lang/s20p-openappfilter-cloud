@@ -32,6 +32,11 @@ def elf_module(machine=183):
     return header+body+sections
 
 class Guards(unittest.TestCase):
+    def test_cloud_pipelines_propagate_failures(self):
+        import yaml
+        workflow=Path(__file__).resolve().parents[1]/'.github/workflows/build-oaf.yml'
+        config=yaml.load(workflow.read_text(encoding='utf-8'),Loader=yaml.BaseLoader)
+        self.assertEqual(config['defaults']['run']['shell'],'bash')
     def test_config_is_order_independent(self):
         self.assertEqual(normalized_config('# note\nCONFIG_B=m\nCONFIG_A=y\n'),b'CONFIG_A=y\nCONFIG_B=m\n')
     def test_config_changes_are_detected(self):
