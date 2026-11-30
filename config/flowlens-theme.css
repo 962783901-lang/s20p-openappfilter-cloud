@@ -1,0 +1,6 @@
+/* Scoped visibility guards for LuCI themes overriding display on div elements. */
+.flowlens-react-root .fl-app .fl-card-list { display: none !important; }
+@media (max-width: 720px) {
+ .flowlens-react-root .fl-app .fl-table-wrap { display: none !important; }
+ .flowlens-react-root .fl-app .fl-card-list { display: grid !important; }
+}
