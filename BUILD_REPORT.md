@@ -74,3 +74,35 @@ IPK 链接解析改为按路由器根目录约束，允许 ../modules.d 这类�
 46342047445 的 check-run annotation 明确为 System.IO.IOException: No space left on device，runner连自身日志也无法写入；日志下载ZIP为空，不属于已取得编译器报错。46343754807 在单元测试停止：kernel-patch-audit.json本机CRLF哈希7875a10b…，Git提交LF哈希ac21fd10…，锁定值此前误用了本机值。
 
 已将审计JSON保存为LF并锁定真实LF字节SHA256；历史原始输入在gitattributes标记-text保留证据原字节。新增完整有效证据链回归检查，本地28项测试通过。云端仅清理临时GitHub-hosted runner预装的无关SDK和Docker镜像，编译前要求至少40GiB空闲。没有修改内核配置、ABI、vermagic或兼容性门禁。当前没有可安装IPK，设备未作安装变更。
+
+修复提交 d8f6727402a49954d2247ea1671856c6e4f07620 已推送；source运行46353894041已启动。云端脚本测试、原始证据门禁、runner准备与40GiB空间预检均通过，已进入固定源码准备阶段。此为进度记录，并非编译或安装成功。
+
+
+## 2026-11-30 构建成功与实机安装
+
+已通过：完整自然ABI 06f02ebb77fcf1359d7fbdd53f80e5d3、内核6.6.158、完整内核配置、原工具链身份、IPK静态符号/库/依赖检查。设备端全部SHA256与opkg --noaction模拟通过，四个包正式安装返回0。258个不可变安装文件逐项哈希匹配。
+
+已安装：kmod-oaf 6.6.158-r1；appfilter 6.1.8-r1；luci-app-oaf 6.1.4-r1；luci-i18n-oaf-zh-cn 26.110.21645~569f93b。oaf内核驱动版本5.3.3为该上游版本的实际内部版本，并非ABI或包版本伪造。
+
+实机状态：oaf模块init ok；appfilter服务running；ubus appfilter get_oaf_status返回engine_status=1，内核6.6.158，服务6.1.8。自启动链接已由正常postinst建立。没有刷机、重启、强制安装或替换系统核心包。
+
+默认过滤开关enable=0；流量记录record_enable=1；disable_hnat=0，HNAT保持enabled。网络、防火墙、DHCP、SSH配置安装前后SHA256完全一致，无待提交UCI变更。安装默认user_mode缺失触发一次空值写入及UCI缺项提示，已仅在appfilter配置补充user_mode=0并执行oaf_rule reload成功，未改包内容。
+
+管理入口：浏览器打开路由器后台192.168.30.1，登录后进入“服务 → 应用过滤”（可能显示App Filter），或访问 /cgi-bin/luci/admin/services/appfilter 。刷新页面或重新登录以加载新菜单。
+
+实际识别与拦截效果尚未验证：已产生客户端/访问记录，但检查时非零Appid记录为0。不能据此声称应用识别、阻断规则或吞吐测试已通过。不为测试擅自关闭HNAT或开启过滤规则。
+
+IPK与原始云端报告保持原字节；SHA256SUMS对应原始云端文件。本文件为额外实机报告，不在原清单内。COMPATIBLE.json中的静态状态是原始构建证据，不改写为已验证过滤效果。
+
+备份与详细含设备信息的日志仅保存在项目private/install-backup-2026-11-30-final目录，不在交付压缩包或GitHub仓库中。
+
+重新安装时遵循INSTALL.md：先核对完整kernel包版本、备份、校验SHA256并opkg --noaction；任何不匹配立即停止。不使用--force参数。首次启动若缺少user_mode，可执行：
+
+```sh
+uci set appfilter.global.user_mode='0'
+uci commit appfilter
+oaf_rule reload
+```
+
+不要为了获得统计数据勾选“禁用硬件加速”。过滤规则与加速互相影响时另行测试。
+
