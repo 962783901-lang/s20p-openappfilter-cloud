@@ -35,7 +35,15 @@ def tar_members(data):
             require(not m.isdev() and not m.isfifo(),'Unexpected device entry')
             if m.issym() or m.islnk():
                 # Installed links may be absolute into target root; never extract them on the host.
-                require('..' not in PurePosixPath(m.linkname).parts,'Unsafe archive link')
+                # Resolve in the router root without following any host filesystem link.
+                target=PurePosixPath(m.linkname)
+                parts=[] if target.is_absolute() or m.islnk() else list(PurePosixPath(name).parent.parts)
+                for part in target.parts:
+                    if part in ['/', '.', '']:continue
+                    if part=='..':
+                        require(parts,'Unsafe archive link')
+                        parts.pop()
+                    else:parts.append(part)
             result[name]={'mode':m.mode,'link':m.linkname if m.issym() or m.islnk() else None,
                           'data':tf.extractfile(m).read() if m.isfile() else None}
     return result

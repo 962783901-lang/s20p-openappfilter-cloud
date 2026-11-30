@@ -14,6 +14,40 @@ def original_config_input(spec):
     return path
 
 
+def validate_patch_scope(src):
+    if src.get('extra_patches_complete'):return
+    spec=src.get('kernel_patch_audit')
+    require(spec is not None,'Confirmation that original custom patch set is complete')
+    path=(ROOT/spec.get('path','')).resolve()
+    require(path==ROOT.resolve()/'config/kernel-patch-audit.json','Unexpected kernel patch audit path')
+    require(path.is_file() and sha(path)==spec.get('sha256'),'Kernel patch audit hash mismatch')
+    audit=json.loads(path.read_text(encoding='utf-8'))
+    require(audit.get('status')=='KERNEL_AND_OAF_DEPENDENCY_PATCH_SCOPE_AUDITED','Kernel patch audit incomplete')
+    require(audit.get('source_commit')==src.get('commit'),'Patch audit source differs')
+    require(audit.get('original_kernel_packages',0)>0 and not audit.get('missing_package_definitions') and not audit.get('unexpected_source_locations'),'Original module source coverage incomplete')
+    require(len(audit.get('definitions',{}))==audit['original_kernel_packages'],'Original module source coverage count mismatch')
+    require(audit.get('kernel_extra_patches')==src.get('patches',[]),'Locked kernel patches differ from audited scope')
+    for relative,digest in audit.get('reference_documents',{}).items():
+        ref=(ROOT/relative).resolve()
+        require(ref.is_relative_to((ROOT/'config/historical').resolve()),'Patch audit reference escapes public inputs')
+        require(ref.is_file() and sha(ref)==digest,'Historical audit reference hash mismatch')
+    require(len(audit.get('reference_documents',{}))>=7,'Missing original audit references')
+
+
+def verify_original_module_sources(tree):
+    spec=LOCK['source'].get('kernel_patch_audit')
+    if not spec:return
+    validate_patch_scope(LOCK['source'])
+    audit=json.loads((ROOT/spec['path']).read_text(encoding='utf-8'))
+    index={};source=None
+    for line in (tree/'tmp/.packageinfo').read_text(encoding='utf-8').splitlines():
+        if line.startswith('Source-Makefile: '):source=line.split(': ',1)[1]
+        if line.startswith('Package: '):index[line.split(': ',1)[1]]=source
+    mismatch={name:{'expected':expected,'actual':index.get(name)} for name,expected in audit['definitions'].items() if index.get(name)!=expected}
+    dump(DIAG/'original-module-source-coverage.json',{'original_kernel_packages':audit['original_kernel_packages'],'mismatches':mismatch})
+    require(not mismatch,'Original kernel module package source definitions changed')
+
+
 def validate_lock(mode):
     missing=[]
     if mode=='sdk':
@@ -27,7 +61,9 @@ def validate_lock(mode):
         src=LOCK['source']
         if not src.get('original_config'): missing.append('Original public top-level config.buildinfo URL and SHA256')
         if not src.get('feeds'): missing.append('Original feeds.buildinfo full commit pins')
-        if mode!='reconstruct' and not src.get('extra_patches_complete'): missing.append('Confirmation that original custom patch set is complete')
+        if mode!='reconstruct':
+            try:validate_patch_scope(src)
+            except RuntimeError as e:missing.append(str(e))
         for f in src.get('feeds',[]):
             require(re.fullmatch(r'[A-Za-z0-9_-]+',f['name']), 'Invalid feed name')
             public_url(f['url'])
@@ -90,6 +126,7 @@ def main(mode):
     shutil.copy2(tree/'.config',DIAG/'generated-top-level.config')
     for name in ['.packageinfo','.config-package.in']:
         if (tree/'tmp'/name).is_file():shutil.copy2(tree/'tmp'/name,DIAG/('generated'+name))
+    verify_original_module_sources(tree)
     cfg=config_values((tree/'.config').read_text(encoding='utf-8'))
     for k in ['CONFIG_TARGET_mediatek','CONFIG_TARGET_mediatek_filogic']:
         require(cfg.get(k)=='y','Wrong target after defconfig: '+k)

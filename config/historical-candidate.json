@@ -20,7 +20,6 @@
   },
   "limitations": [
     "No OAF IPK or SDK present in downloaded artifact.",
-    "290 modules and 86 libraries match runtime SHA256; 30 package parses refused links and were excluded, not validated.",
     "Full custom source revisions and original toolchain identity remain unresolved.",
     "No GitHub credentials available; no cloud run or installation performed."
   ],
@@ -34,10 +33,11 @@
     "historical-workflow.yml": "7cfe9f001b7295182658eec9e33e834c2010e49e1155a57fed8041adffd0968f"
   },
   "binary_identity_summary": {
-    "matching_modules": 290,
-    "matching_libraries": 86,
+    "matching_modules": 314,
+    "matching_libraries": 87,
     "mismatches_in_compared_files": 0,
-    "packages_excluded_by_parser": 30
+    "packages_scanned": 266,
+    "packages_excluded_by_parser": 0
   },
   "recovered_public_buildinfo": {
     "config.buildinfo": "e6e8244d3245e44aa4dccd6dd994090fd33897fc668949e01d1ebfe0967308d1",

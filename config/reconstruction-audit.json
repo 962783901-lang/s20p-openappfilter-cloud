@@ -1,0 +1,28 @@
+{
+  "status": "under-review-reconstruction-not-approved-for-installation",
+  "source_commit": "18eebfc0045207fbfaf11b67a44730010723f9d2",
+  "workflow_commit": "3980fd68000554e023ca50008cfa2e1c88eb24df",
+  "source_documents": {
+    "historical-workflow.yml": "7cfe9f001b7295182658eec9e33e834c2010e49e1155a57fed8041adffd0968f",
+    "historical-diy1.sh": "5402e9bfc58d47f156e240bbda304e742f115eb64cd46fa4c8b6bf02a1ccbe82",
+    "historical-diy2.sh": "94f6685a967f1306bf378673c1e8e86e1818d46555afc267772cfc776ee5e20d",
+    "historical-diyX.sh": "3d47c4834d0d14f7cef2adac02338a6c324d0ff3c51da6b702b3880945630dc1"
+  },
+  "observations": [
+    "Historical exact Git tree has no files/ overlay and no root feeds.conf.default override.",
+    "DIY part1 adds custom package repositories and replaces userspace packages; no explicit edits to target/linux, tools, or toolchain.",
+    "DIY part2 modifies libxcrypt, Rust, LuCI menu locations and base-files default LAN/sysctl overlay; no explicit kernel source edit. Runtime LAN/sysctl changes will not be replayed.",
+    "DIY partX disables Ruby YJIT; no kernel source edit.",
+    "Workflow strips a tools stamp prerequisite from top-level Makefile to reuse its old compiler; this workaround is not replayed.",
+    "Historical run restored toolchain-mediatek-filogic-0e70d7888bc3c226. Public cache listing now has no such key.",
+    "Current generated metadata shows kmod-oaf from pinned OAF source; previously kmod-oaf=m was misread because parser omitted hyphens.",
+    "Additional custom package commit candidates match original passwall/passwall2/openclash versions but timestamps alone do not prove exact original commits."
+  ],
+  "remaining_validation": [
+    "Real rebuilt compiler banner, version and linker",
+    "Natural ABI and exact normalized generated kernel configuration",
+    "Complete kernel/source provenance review before source mode publication",
+    "OAF module symbols and runtime libraries",
+    "Backup, opkg simulation, install/start and actual traffic tests"
+  ]
+}

@@ -72,10 +72,25 @@ jobs:
       - name: Prepare cloud runner dependencies
         if: inputs.mode != 'audit'
         run: bash scripts/setup-runner.sh 2>&1 | tee .work/logs/setup.log
-      - name: Build and validate all IPKs
+      - name: Prepare pinned source and OAF configuration
+        if: inputs.mode != 'audit'
+        run: bash scripts/build.sh "$MODE" prepare
+      - name: Rebuild compiler at original source revision
+        if: inputs.mode != 'audit'
+        run: bash scripts/build.sh "$MODE" toolchain
+      - name: Generate kernel configuration and verify natural ABI
+        if: inputs.mode != 'audit'
+        run: bash scripts/build.sh "$MODE" configure
+      - name: Compile kernel and verify full configuration
+        if: inputs.mode != 'audit'
+        run: bash scripts/build.sh "$MODE" kernel
+      - name: Compile OAF and required dependencies
+        if: inputs.mode != 'audit'
+        run: bash scripts/build.sh "$MODE" packages
+      - name: Verify IPK compatibility and publication evidence
         id: compile
         if: inputs.mode != 'audit'
-        run: bash scripts/build.sh "$MODE"
+        run: bash scripts/build.sh "$MODE" verify
       - name: Finalize failure diagnostics
         if: always()
         run: /usr/bin/python3 scripts/finalize.py

@@ -31,7 +31,12 @@
       }
     ],
     "extra_patches_complete": false,
-    "patches": []
+    "patches": [],
+    "kernel_patch_audit": {
+      "path": "config/kernel-patch-audit.json",
+      "sha256": "7875a10b3af0793c1faf0092122d79da8fc5bb0f97994e5cafff572dbea2d91e",
+      "scope": "kernel-and-oaf-dependencies"
+    }
   },
   "oaf": {
     "url": "https://github.com/destan19/OpenAppFilter.git",

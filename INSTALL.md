@@ -1,6 +1,6 @@
 # S20P 安装说明：仅供静态验证通过后手动执行
 
-**仅在取得静态验证通过的工件后使用本说明；实际安装需要另行明确授权。** 只使用包含 `COMPATIBLE.json`、`verification.json`、`SHA256SUMS`、`install-order.txt` 的成功 Actions 工件，且状态必须是 `STATIC_VERIFIED_AWAITING_DEVICE_TEST`。静态通过不等于实机安装/加载成功。本文命令不由构建脚本执行；安装、启动服务和任何路由器写入需要用户另行授权。
+**仅在取得静态验证通过的工件后使用本说明。用户已授权在兼容性检查、本地备份和 opkg 模拟安装通过后安装、加载已验证模块并启动服务。** 只使用包含 `COMPATIBLE.json`、`verification.json`、`SHA256SUMS`、`install-order.txt` 的成功 Actions 工件，且状态必须是 `STATIC_VERIFIED_AWAITING_DEVICE_TEST`。静态通过不等于实机安装/加载成功。本文命令不由云构建脚本执行；仅在既有授权边界内进行设备安装。不得改动网络、软件源、硬件加速或防火墙。
 
 ## 1. 编译前只读证据采集（可先做）
 
@@ -27,7 +27,7 @@ python .\scripts\download-verified.py '已解压的工件绝对目录'
 
 核对 `verification.json` 的 kernel 是 `6.6.158~06f02ebb77fcf1359d7fbdd53f80e5d3-r1`，架构为目标架构，安装包列表齐全，且 `device_tested=false`。diagnostics 工件用于排错，不包含可安装包。
 
-## 3. 安装前检查和备份（获得单独安装授权后）
+## 3. 安装前检查和备份（按现有安装授权）
 
 首先手动登录核对当前系统是否仍与编译目标一致：
 
@@ -84,7 +84,7 @@ opkg --noaction install $(cat install-order.txt)
 
 ## 5. 手动安装与验证
 
-确认模拟结果无误且用户已明确授权安装后：
+确认兼容检查、备份和模拟结果无误后：
 
 ```sh
 cd /tmp/s20p-oaf
@@ -98,9 +98,9 @@ dmesg | tail -n 100
 
 按 `install-order.txt` 先装缺少的非核心依赖，再装 kmod-oaf、appfilter、luci-app-oaf，最后装中文包。所有包在一次 opkg 调用中按文件列表交给依赖解析，不从其他来源混入 LuCI / 服务版本。
 
-**启动行为需另行确认**：上游服务脚本会调用 hnat.sh，守护进程也会管理模块/规则。上游默认 disable_hnat=0，但不能依赖默认值判断旧配置。disable_hnat=1 时，相关路径可关闭 HNAT 并修改 firewall / turboacc。当前方案不自动改这些设置，不自动启动服务、不执行 insmod/modprobe，不自动改软件流量卸载或防火墙。
+**启动前必须审查实际安装包与现有配置**：上游服务脚本会调用 hnat.sh，守护进程也会管理模块/规则。上游默认 disable_hnat=0，但不能依赖默认值判断旧配置。disable_hnat=1 时，相关路径可关闭 HNAT 并修改 firewall / turboacc。在确认相关配置不会触发网络变更后，可按用户已有授权加载已验证模块并启动服务；不得改变卸载加速或防火墙。无法保证边界时停止启动。
 
-获得服务启动/模块加载授权后，才手动启动并检查：
+已获服务启动/模块加载授权，完成上述审查后启动并检查：
 
 ```sh
 /etc/init.d/appfilter start
@@ -116,7 +116,7 @@ dmesg | tail -n 100
 
 ## 6. 回滚
 
-经用户授权后停止服务，按实际包名先移除中文包和 LuCI，再移除服务及内核模块：
+失败后按已有授权回滚本次变更，停止服务，按实际包名先移除中文包和 LuCI，再移除服务及内核模块：
 
 ```sh
 /etc/init.d/appfilter stop
@@ -127,4 +127,4 @@ opkg remove appfilter
 opkg remove kmod-oaf
 ```
 
-不强制卸载忙碌模块，不重启路由器，不自动删除附带依赖。仅对这次新装、无其他使用者的依赖单独评估移除。若之前已有 OAF，用保留的原 IPK 及 appfilter / user_info 配置恢复原版本；不要把整个 etc/config 备份直接覆盖回去，以免恢复无关网络设置。需要恢复文件或服务时，再按具体变更获取授权。
+不强制卸载忙碌模块，不重启路由器，不自动删除附带依赖。仅对这次新装、无其他使用者的依赖单独评估移除。若之前已有 OAF，用保留的原 IPK 及 appfilter / user_info 配置恢复原版本；不要把整个 etc/config 备份直接覆盖回去，以免恢复无关网络设置。恢复范围只限本次变更，不覆盖无关配置；不执行重启或网络重配置。

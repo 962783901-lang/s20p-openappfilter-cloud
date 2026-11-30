@@ -3,7 +3,7 @@ from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from common import normalized_config, public_url, config_values
-from prepare import validate_lock, original_config_input
+from prepare import validate_lock, original_config_input, validate_patch_scope
 from verify_ipk import ar_members,tar_members,parse_control,read_ipk,dependencies,module_info
 import check_kernel
 import finalize
@@ -66,6 +66,13 @@ class Guards(unittest.TestCase):
     def test_reconstruct_cannot_pass_delivery_gate(self):
         with patch.dict('os.environ',{'MODE':'reconstruct'}),patch.object(finalize,'init'),patch.object(sys,'argv',['finalize.py','gate']):
             with self.assertRaisesRegex(RuntimeError,'cannot publish'):finalize.main()
+    def test_patch_scope_cannot_use_unproven_coverage(self):
+        root=Path(__file__).resolve().parents[1]
+        lock=json.loads((root/'config/build-lock.json').read_text(encoding='utf-8'))['source']
+        fake=dict(lock);fake['commit']='0'*40
+        with self.assertRaisesRegex(RuntimeError,'source differs'):validate_patch_scope(fake)
+        fake=dict(lock);fake['kernel_patch_audit']={'path':'config/kernel-patch-audit.json','sha256':'0'*64}
+        with self.assertRaisesRegex(RuntimeError,'hash mismatch'):validate_patch_scope(fake)
     def test_missing_sdk_fails(self):
         with patch('prepare.LOCK',{'sdk':None}):
             with self.assertRaisesRegex(RuntimeError,'historical SDK'):validate_lock('sdk')
@@ -74,6 +81,14 @@ class Guards(unittest.TestCase):
     def test_path_traversal_fails(self):
         for name in ['../../etc/passwd','/etc/passwd']:
             with self.assertRaises(RuntimeError):tar_members(archive({name:b'x'}))
+    def test_router_relative_symlink_is_confined(self):
+        for path,target,allowed in [('etc/modules-boot.d/10-test','../modules.d/10-test',True),('link','../../outside',False)]:
+            output=io.BytesIO()
+            with tarfile.open(fileobj=output,mode='w:gz') as archive_file:
+                entry=tarfile.TarInfo(path);entry.type=tarfile.SYMTYPE;entry.linkname=target;archive_file.addfile(entry)
+            if allowed:self.assertEqual(tar_members(output.getvalue())[path]['link'],target)
+            else:
+                with self.assertRaisesRegex(RuntimeError,'Unsafe archive link'):tar_members(output.getvalue())
     def test_duplicate_metadata_fails(self):
         with self.assertRaises(RuntimeError):parse_control('Package: x\nPackage: y\nVersion: 1\nArchitecture: all')
     def test_dependency_full_abi_preserved(self):
