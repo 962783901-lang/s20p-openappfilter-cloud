@@ -55,7 +55,7 @@ def checkout(spec, path):
     require(run(['git','rev-parse','HEAD'],cwd=path,capture=True) == spec['commit'], 'Commit mismatch')
 
 def config_values(text):
-    return dict(re.findall(r'^(CONFIG_\w+)=(.*)$', text, re.M))
+    return dict(re.findall(r'^(CONFIG_[A-Za-z0-9_-]+)=(.*)$', text, re.M))
 
 def normalized_config(text):
     return ''.join(k+'='+v+'\n' for k,v in sorted(config_values(text).items())).encode()

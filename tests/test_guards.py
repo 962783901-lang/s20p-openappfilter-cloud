@@ -2,7 +2,7 @@ import io, json, hashlib, sys, tarfile, tempfile, unittest, struct
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from common import normalized_config, public_url
+from common import normalized_config, public_url, config_values
 from prepare import validate_lock, original_config_input
 from verify_ipk import ar_members,tar_members,parse_control,read_ipk,dependencies,module_info
 import check_kernel
@@ -37,6 +37,9 @@ class Guards(unittest.TestCase):
         workflow=Path(__file__).resolve().parents[1]/'.github/workflows/build-oaf.yml'
         config=yaml.load(workflow.read_text(encoding='utf-8'),Loader=yaml.BaseLoader)
         self.assertEqual(config['defaults']['run']['shell'],'bash')
+    def test_openwrt_hyphenated_package_options(self):
+        self.assertEqual(config_values('CONFIG_PACKAGE_kmod-oaf=m\nCONFIG_TARGET_mediatek=y\n'),
+                         {'CONFIG_PACKAGE_kmod-oaf':'m','CONFIG_TARGET_mediatek':'y'})
     def test_config_is_order_independent(self):
         self.assertEqual(normalized_config('# note\nCONFIG_B=m\nCONFIG_A=y\n'),b'CONFIG_A=y\nCONFIG_B=m\n')
     def test_config_changes_are_detected(self):
