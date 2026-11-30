@@ -45,8 +45,9 @@ jobs:
         run: mkdir -p .work/logs .work/diagnostics .work/downloads .work/ccache
       - name: Validate scripts and compatibility guards
         run: |
+          set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y python3-elftools
+          sudo apt-get install -y python3-pyelftools
           /usr/bin/python3 -m unittest discover -s tests -v 2>&1 | tee .work/logs/tests.log
           bash -n scripts/build.sh scripts/setup-runner.sh scripts/router-readonly.sh
       - name: Search historical SDKs and record evidence
